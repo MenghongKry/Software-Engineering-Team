@@ -1,0 +1,58 @@
+package edu.itc.shop.service;
+
+import edu.itc.shop.domain.Order;
+import edu.itc.shop.repository.OrderRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@SpringBootTest
+class OrderServiceSecurityTest {
+
+    @Autowired OrderService service;
+    @MockitoBean OrderRepository orders;
+
+    @Test
+    @WithMockUser(username = "alice", roles = "CUSTOMER")
+    void aliceReadsHerOwnHistory() {
+        when(orders.findByCustomer("alice")).thenReturn(List.of(new Order("alice", 2, 1)));
+        assertEquals(1, service.history("alice").size());
+        verify(orders).findByCustomer("alice");
+    }
+
+    @Test
+    @WithMockUser(username = "alice", roles = "CUSTOMER")
+    void aliceCannotReadBobsHistory() {
+        assertThrows(AccessDeniedException.class, () -> service.history("bob"));
+        verifyNoInteractions(orders);          // rejected BEFORE the method ran
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void adminReadsBobsHistory() {
+        when(orders.findByCustomer("bob")).thenReturn(List.of(new Order("bob", 1, 3)));
+        assertEquals("bob", service.history("bob").getFirst().getCustomer());
+    }
+
+    @Test
+    @WithMockUser(username = "alice", roles = "CUSTOMER")
+    void aliceCannotShip() {
+        assertThrows(AccessDeniedException.class, () -> service.ship(1L));
+        verifyNoInteractions(orders);
+    }
+
+    @Test
+    void noUserAtAllIsRejected() {
+        assertThrows(AuthenticationCredentialsNotFoundException.class, () -> service.history("alice"));
+        verifyNoInteractions(orders);
+    }
+}
