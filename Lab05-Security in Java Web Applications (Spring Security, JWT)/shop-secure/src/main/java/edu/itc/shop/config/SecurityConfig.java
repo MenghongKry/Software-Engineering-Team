@@ -29,6 +29,9 @@ public class SecurityConfig {
                         // Only ADMIN can DELETE
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
 
+                        // Shipping is admin-only (URL rule = defence in depth; OrderService also checks it)
+                        .requestMatchers(HttpMethod.POST, "/api/orders/*/ship").hasRole("ADMIN")
+
                         // Other API requests require authentication
                         .requestMatchers("/api/**").authenticated()
 
