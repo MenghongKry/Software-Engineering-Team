@@ -38,7 +38,8 @@ _TODO_
 
 ## Task 4 — JWT login
 
-_TODO_
+See [README-Task4.md](README-Task4.md): `POST /api/auth/login` issues a 15-minute HS256 JWT
+(`iss`, `sub`, `iat`, `exp`, `jti`, `roles`); the API is a stateless OAuth2 resource server (no HTTP Basic, no session).
 
 ## Task 5 — Hardening
 
