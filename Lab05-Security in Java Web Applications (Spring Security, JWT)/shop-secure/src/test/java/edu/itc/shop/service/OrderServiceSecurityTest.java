@@ -5,6 +5,7 @@ import edu.itc.shop.repository.OrderRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
+@TestPropertySource(properties = "JWT_SECRET=test-secret-0123456789-abcdefghijklmnopqrstuvwxyz")   // test-only value
 class OrderServiceSecurityTest {
 
     @Autowired OrderService service;

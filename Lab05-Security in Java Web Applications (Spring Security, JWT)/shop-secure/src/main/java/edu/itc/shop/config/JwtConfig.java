@@ -1,9 +1,12 @@
 package edu.itc.shop.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -59,10 +62,24 @@ public class JwtConfig {
         return conv;
     }
 
+    /**
+     * Task 5: turns authentication results into Spring events (AuthenticationSuccessEvent,
+     * AuthenticationFailureBadCredentialsEvent, AuthenticationFailureLockedEvent, ...).
+     * SecurityEventLogger and the challenge's LockoutListener listen to them.
+     */
     @Bean
-    AuthenticationManager authenticationManager(UserDetailsService uds, PasswordEncoder encoder) {
+    AuthenticationEventPublisher authenticationEventPublisher(ApplicationEventPublisher publisher) {
+        return new DefaultAuthenticationEventPublisher(publisher);
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(UserDetailsService uds, PasswordEncoder encoder,
+                                                AuthenticationEventPublisher events) {
         var provider = new DaoAuthenticationProvider(uds);
         provider.setPasswordEncoder(encoder);
-        return new ProviderManager(provider);
+        var manager = new ProviderManager(provider);
+        // a hand-built ProviderManager publishes NOTHING unless it is given the publisher explicitly
+        manager.setAuthenticationEventPublisher(events);
+        return manager;
     }
 }

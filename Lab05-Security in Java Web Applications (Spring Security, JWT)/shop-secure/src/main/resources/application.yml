@@ -11,17 +11,25 @@ spring:
     console:
       enabled: false
 
-# Added in later tasks (placeholders only, never real values):
-# shop:
-#   seed:
-#     admin-password: ${SHOP_SEED_ADMIN_PASSWORD}       # Task 2 / Task 5
-#     customer-password: ${SHOP_SEED_CUSTOMER_PASSWORD}
-
+# Placeholders only, never real values: every secret comes from the environment (see .env.example).
 
 shop:
   seed:
-    admin-password: ${SHOP_ADMIN_PASSWORD:Admin-Dev-Pass-1}
-    customer-password: ${SHOP_CUSTOMER_PASSWORD:Alice-Dev-Pass-1}
+    # Task 5: env only. Empty default = the user is simply not seeded (DataSeeder logs a warning),
+    # so tests never need these variables and no password literal is in git.
+    admin-password: ${SHOP_SEED_ADMIN_PASSWORD:}
+    customer-password: ${SHOP_SEED_CUSTOMER_PASSWORD:}
   security:
     jwt-secret: ${JWT_SECRET}      # Task 4: env only (openssl rand -base64 48), never a real value here
     access-token-ttl: 15m
+    cors-allowed-origin: http://localhost:5173
+    # Challenge: brute-force protection
+    login-attempts-per-minute: 5   # per client IP and per username -> 429 + Retry-After
+    max-failed-logins: 5           # consecutive failures before the account locks
+    lockout-duration: 15m
+    refresh-token-ttl: 7d
+
+logging:
+  pattern:
+    # Task 5: every line carries the request id put into the MDC by RequestIdFilter
+    console: "%d{HH:mm:ss.SSS} %-5level rid=%X{rid:--} %logger{20} : %msg%n"

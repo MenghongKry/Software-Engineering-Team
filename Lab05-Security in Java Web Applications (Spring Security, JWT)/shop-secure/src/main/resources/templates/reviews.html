@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Reviews of ' + ${product.name}">Reviews</title>
+</head>
+<body>
+<h1 th:text="'Reviews of ' + ${product.name}">Reviews of ...</h1>
+<p th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+<div th:each="r : ${reviews}" class="review">
+    <h3><span th:text="${r.author}">author</span> · <span th:text="${r.stars} + '/5'">5/5</span></h3>
+    <!-- th:text HTML-encodes < > " ' & : a stored <img onerror=...> is shown as literal text.
+         NEVER th:utext for user input (that is the unmerged counter-example branch). -->
+    <p th:text="${r.text}">review text</p>
+</div>
+</body>
+</html>
