@@ -12,8 +12,25 @@ Do not fix them yet: write down the class, what you expected and what happened. 
 
 Paste the `UnnecessaryStubbingException` message here, then say how you fixed the test.
 
-```text
+```
+While running `ProductServiceTest`, Mockito's strict stubs failed the test
+`getThrowsWhenProductDoesNotExist`, even though its assertions passed:
 
+```text
+org.mockito.exceptions.misusing.UnnecessaryStubbingException:
+Unnecessary stubbings detected.
+Clean & maintainable test code requires zero unnecessary code.
+Following stubbings are unnecessary (click to navigate to relevant line of code):
+  1. -> at edu.itc.shop.service.ProductServiceTest.getThrowsWhenProductDoesNotExist(ProductServiceTest.java:93)
+Please remove unnecessary stubbings or use 'lenient' strictness.
+```
+
+The stub `when(repo.findById(42L)).thenReturn(Optional.empty())` was never used.
+A Mockito mock already returns `Optional.empty()` by default, so the stub added nothing.
+
+Fix: I removed the stub. The test now passes without it. I only used `lenient()`
+once, in `restockAddsToTheStock`, because `restock` may save through JPA dirty
+checking, so the `save` stub is optional there.
 ```
 
 ## Task 4: how long do the tests take?
