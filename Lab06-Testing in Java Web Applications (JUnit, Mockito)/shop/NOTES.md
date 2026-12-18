@@ -37,10 +37,16 @@ checking, so the `save` stub is optional there.
 
 | Test class | Kind | Time |
 |------------|------|------|
-| MoneyTest | unit | |
-| ProductControllerTest | web slice | |
-| ProductRepositoryTest | JPA slice | |
-| JwtFilterTest | web slice with security | |
+| MoneyTest | unit | 0.02 s |
+| ProductControllerTest | web slice | 2.09 s |
+| ProductRepositoryTest | JPA slice | 0.11 s |
+| ProductQueryTest | JPA slice with @Sql | 1.34 s |
+| JwtFilterTest | web slice with security | 0.23 s |
+
+The unit test finishes in hundredths of a second; the slice tests start a Spring
+context (web slice, JPA slice), so they take roughly 1–2 seconds for the first test
+of a new context. `ProductQueryTest` pays for its own context because `@Sql` changes
+the context cache key; `ProductRepositoryTest` reuses the JPA context and is fast.
 
 ## Task 5: coverage
 
