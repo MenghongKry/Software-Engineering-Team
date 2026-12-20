@@ -6,7 +6,14 @@ Fill this file in while you work. The grader reads it.
 
 Do not fix them yet: write down the class, what you expected and what happened. The challenge is where you fix bugs.
 
--
+- `ProductService.restock` (#101): stock 5, delta −6. Expected `InsufficientStockException` and stock 5;
+  happened: no exception, stock −1. The check `stock + delta + 1 < 0` lets one unit too many through.
+- `ProductService.search` (#102): `search("keyboard ")`. Expected the keyboard (the Javadoc says spaces around the
+  text do not matter); happened: empty list, because the text is passed to the repository untrimmed.
+- `PricingService.discounted` (#103): 33 % off 1.50. Expected 1.01 (half-up, like `Money.percentOff` and the
+  Javadoc); happened: 1.00, because it rounds `HALF_EVEN`.
+
+All three were fixed in the challenge, test first (see `README-Challenge.md`).
 
 ## Task 3: the strict-stubs failure
 
@@ -50,14 +57,30 @@ the context cache key; `ProductRepositoryTest` reuses the JPA context and is fas
 
 ## Task 5: coverage
 
-Line coverage of the whole project: ... %
+Line coverage of the whole project: **89.6 %** (242 of 270 lines, `./mvnw verify`, JaCoCo 0.8.14; `ShopApplication`
+and `dto/*` excluded). The 80 % gate passes. After the challenge's extra tests: 91.5 %.
 
 The three classes with the lowest coverage:
 
-1.
-2.
-3.
+1. `web.ProductPageController` — 33.3 %: no Task 1–5 test opens the HTML page; only the challenge's e2e test does,
+   and it is excluded from the default build.
+2. `web.ApiExceptionHandler` — 75.0 %: the 409 (duplicate SKU, insufficient stock) and 503 (price API down)
+   handlers are never reached through HTTP.
+3. `domain.Percent` — 80.0 %: no test builds a percentage outside 0..100.
+
+## Challenge
+
+- Regression suite: 3 tests, red before the fixes (2 failures, 1 error), green after.
+- Contract: `pacts/shop-price-api.json`, only `amount` and `currency`, regex matchers.
+- E2E: `./mvnw test -Dgroups=e2e`, 1 test green in headless Chromium.
+- PIT: 62/68 killed (91 %) before, 68/68 (100 %) after; analysis in `MUTATION.md`.
 
 ## Other observations
 
--
+- `ProductRepositoryPostgresIT` takes about 8 s (container start); `ProductApiIT` about 4 s (whole application on
+  Tomcat). The unit tests together take well under a second.
+- The 50 % off 0.01 case in `PricingRulesParamTest` stopped exercising the 0.01 floor after fix #103: PIT found it,
+  line coverage did not (`MUTATION.md`, mutants 5 and 6).
+- Testcontainers 2 moved `PostgreSQLContainer` to `org.testcontainers.postgresql`; the old package is deprecated.
+- GitHub only reads workflows at the repository root, so `ci.yml` is in `Software-Engineering-Team/.github/workflows/`
+  and runs inside the Lab06 folder.

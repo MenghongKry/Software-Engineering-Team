@@ -84,6 +84,7 @@ class ProductServiceTest {
 
         ProductDto dto = service.get(1L);
 
+        assertThat(dto.id()).isEqualTo(1L);
         assertThat(dto.sku()).isEqualTo("KB-01");
     }
 
@@ -110,12 +111,27 @@ class ProductServiceTest {
     void restockAddsToTheStock() {
         Product p = aProduct().withId(7L).withStock(5).build();
         when(repo.findById(7L)).thenReturn(Optional.of(p));
+        // lenient on purpose: restock saves explicitly today, but with JPA dirty checking it may stop
+        // calling save(); this test is about the stock, not about how it is persisted
         lenient().when(repo.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        service.restock(7L, 10);
+        ProductDto dto = service.restock(7L, 10);
 
         assertThat(p.stock()).isEqualTo(15);
+        assertThat(dto.stock()).isEqualTo(15);
         verifyNoInteractions(prices);
+    }
+
+    @Test
+    void restockMayRemoveTheLastUnit() {
+        // added after the mutation analysis (MUTATION.md): "after < 0" must not become "after <= 0"
+        Product p = aProduct().withId(7L).withStock(5).build();
+        when(repo.findById(7L)).thenReturn(Optional.of(p));
+
+        ProductDto dto = service.restock(7L, -5);
+
+        assertThat(dto.stock()).isZero();
+        verify(repo).save(p);
     }
 
     @Test
