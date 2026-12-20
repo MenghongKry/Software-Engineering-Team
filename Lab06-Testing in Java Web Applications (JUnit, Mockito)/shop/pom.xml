@@ -22,6 +22,16 @@
     <!-- Empty on purpose. It lets you write @{argLine} in the Surefire configuration (Task 3 hint)
          before JaCoCo exists; JaCoCo's prepare-agent fills it in Task 5. -->
     <argLine/>
+    <!-- Task 5: JaCoCo coverage gate -->
+    <jacoco.version>0.8.14</jacoco.version>
+    <!-- Challenge: contract test, end-to-end test, mutation testing -->
+    <pact.version>4.7.7</pact.version>
+    <playwright.version>1.66.1</playwright.version>
+    <pitest.version>1.31.0</pitest.version>
+    <pitest-junit5.version>1.2.3</pitest-junit5.version>
+    <!-- Tests tagged "e2e" need a real browser; they are left out of the default build.
+         "./mvnw test -Dgroups=e2e" switches on the profile "e2e" below, which clears this exclusion. -->
+    <test.excludedGroups>e2e</test.excludedGroups>
   </properties>
 
   <dependencies>
@@ -139,6 +149,22 @@
       <artifactId>spring-boot-resttestclient</artifactId>
       <scope>test</scope>
     </dependency>
+
+    <!-- ===== Challenge ===== -->
+    <!-- Consumer-driven contract for the price API (Pact JVM, JUnit 5 extension) -->
+    <dependency>
+      <groupId>au.com.dius.pact.consumer</groupId>
+      <artifactId>junit5</artifactId>
+      <version>${pact.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- End-to-end test of the product page in a real browser -->
+    <dependency>
+      <groupId>com.microsoft.playwright</groupId>
+      <artifactId>playwright</artifactId>
+      <version>${playwright.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -156,6 +182,140 @@
           <useTestClasspath>true</useTestClasspath>
         </configuration>
       </plugin>
+
+      <!-- Task 5: unit and slice tests (*Test) run in "test" with Surefire. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- @{argLine} is the JaCoCo agent, filled in by jacoco:prepare-agent -->
+          <argLine>@{argLine}</argLine>
+          <excludedGroups>${test.excludedGroups}</excludedGroups>
+          <includes>
+            <include>**/*Test.java</include>
+            <include>**/*Tests.java</include>
+            <include>**/*E2E.java</include>
+          </includes>
+          <systemPropertyVariables>
+            <!-- Pact writes the contract to target/pacts/shop-price-api.json -->
+            <pact.rootDir>${project.build.directory}/pacts</pact.rootDir>
+            <!-- Pact JVM sends anonymous usage data unless this is set -->
+            <pact_do_not_track>true</pact_do_not_track>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+
+      <!-- Task 5: integration tests (*IT) run in "integration-test" with Failsafe, and fail the build in "verify". -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <argLine>@{argLine}</argLine>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Task 5: coverage report and the 80 % line-coverage gate -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <configuration>
+          <excludes>
+            <exclude>**/ShopApplication.class</exclude>
+            <exclude>**/dto/*</exclude>
+          </excludes>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>coverage-gate</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Challenge: mutation testing. Run with "./mvnw test-compile org.pitest:pitest-maven:mutationCoverage". -->
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>${pitest.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>${pitest-junit5.version}</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <targetClasses>
+            <param>edu.itc.shop.domain.*</param>
+            <param>edu.itc.shop.service.*</param>
+          </targetClasses>
+          <targetTests>
+            <param>edu.itc.shop.*Test</param>
+          </targetTests>
+          <excludedGroups>
+            <param>e2e</param>
+          </excludedGroups>
+          <outputFormats>
+            <param>HTML</param>
+            <param>XML</param>
+          </outputFormats>
+          <timestampedReports>false</timestampedReports>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- "./mvnw test -Dgroups=e2e" runs only the tests tagged e2e: the exclusion must be cleared for that. -->
+    <profile>
+      <id>e2e</id>
+      <activation>
+        <property>
+          <name>groups</name>
+          <value>e2e</value>
+        </property>
+      </activation>
+      <properties>
+        <test.excludedGroups/>
+      </properties>
+    </profile>
+  </profiles>
 </project>

@@ -5,7 +5,9 @@ The starter project of **Lab-06: Testing in Java Web Applications (JUnit, Mockit
 It is a small shop application that works, and it has **no tests at all**. Writing them is the lab:
 `src/test` is empty on purpose.
 
-> CI status: _add the link to your green GitHub Actions run here (Task 5)._
+> CI status: [![CI](https://github.com/MenghongKry/Software-Engineering-Team/actions/workflows/ci.yml/badge.svg)](https://github.com/MenghongKry/Software-Engineering-Team/actions/workflows/ci.yml)
+> Green run: _paste the link of the green run here after pushing (Actions → CI → the run)._
+> The workflow is `.github/workflows/ci.yml` at the root of the team repository (see `README-Task5.md`).
 
 ## What you need
 
@@ -151,4 +153,26 @@ Three things that are easy to miss:
 ./mvnw test -Dtest=MoneyTest     # one class
 ```
 
-Describe here how to run your end-to-end test when you do the challenge.
+### End-to-end test (challenge)
+
+`ProductPageE2E` opens the product page in headless Chromium with Playwright. It is tagged `e2e` and left out of
+`./mvnw test` and `./mvnw verify`; `-Dgroups=e2e` switches it on (Maven profile `e2e`).
+
+```bash
+./mvnw test -Dgroups=e2e                                   # starts the application itself on a random port
+./mvnw test -Dgroups=e2e -Dshop.url=http://localhost:8080  # against "./mvnw spring-boot:run" in another terminal
+```
+
+The first run downloads Chromium. More in `README-Challenge.md`.
+
+### Other challenge commands
+
+```bash
+./mvnw test -Dtest='edu.itc.shop.regression.**'                # bug reports #101 to #103
+./mvnw test -Dtest=PriceClientPactTest                         # writes target/pacts/shop-price-api.json
+./mvnw test-compile org.pitest:pitest-maven:mutationCoverage   # target/pit-reports/index.html, see MUTATION.md
+```
+
+## Documentation of the tasks
+
+`README-Task1.md` to `README-Task5.md` (Task 4: `README-TASK4.md`), `README-Challenge.md`, `MUTATION.md`, `NOTES.md`.

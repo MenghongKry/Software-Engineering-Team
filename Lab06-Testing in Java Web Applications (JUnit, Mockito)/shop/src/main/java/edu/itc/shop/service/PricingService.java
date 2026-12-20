@@ -50,7 +50,7 @@ public class PricingService {
      */
     public Money discounted(Money net, Percent off) {
         BigDecimal remaining = BigDecimal.valueOf(100L - off.value());
-        BigDecimal reduced = net.amount().multiply(remaining).divide(HUNDRED, 2, RoundingMode.HALF_EVEN);
+        BigDecimal reduced = net.amount().multiply(remaining).divide(HUNDRED, 2, RoundingMode.HALF_UP); // bug #103: like Money
         boolean freeByRounding = reduced.signum() == 0 && off.value() < 100 && net.amount().signum() > 0;
         return new Money(freeByRounding ? ONE_CENT : reduced, net.currency());
     }

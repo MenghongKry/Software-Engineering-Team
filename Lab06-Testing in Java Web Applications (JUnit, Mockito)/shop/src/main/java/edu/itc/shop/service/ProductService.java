@@ -50,9 +50,10 @@ public class ProductService {
      * spaces before or after the text. Without a query ({@code null} or only spaces) all products.
      */
     public List<ProductDto> search(String query) {
+        // bug #102: spaces before or after the text do not matter
         List<Product> found = query == null || query.isBlank()
                 ? repo.findAll()
-                : repo.findByNameContainingIgnoreCase(query);
+                : repo.findByNameContainingIgnoreCase(query.strip());
         return found.stream().map(ProductDto::from).toList();
     }
 
@@ -64,9 +65,9 @@ public class ProductService {
     @Transactional
     public ProductDto restock(long id, int delta) {
         Product product = repo.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-        // how many units are on the shelf just before the last requested unit is taken
-        int beforeLastUnit = product.stock() + delta + 1;
-        if (beforeLastUnit < 0) {
+        // bug #101: the stock after the change must not be negative (removing all units, 0, is allowed)
+        int after = product.stock() + delta;
+        if (after < 0) {
             throw new InsufficientStockException(id, product.stock(), -delta);
         }
         product.changeStock(delta);

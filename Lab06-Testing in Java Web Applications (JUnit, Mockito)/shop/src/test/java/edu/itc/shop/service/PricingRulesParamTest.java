@@ -59,7 +59,10 @@ class PricingRulesParamTest {
                 arguments(Money.of("100.00"), Percent.of(15), Money.of("85.00")),
                 arguments(Money.of("0.01"), Percent.of(50), Money.of("0.01")),
                 arguments(Money.of("100.00"), Percent.of(100), Money.of("0.00")),
-                arguments(Money.of("10.00"), Percent.of(33), Money.of("6.70"))
+                arguments(Money.of("10.00"), Percent.of(33), Money.of("6.70")),
+                // added after the mutation analysis (MUTATION.md): the 0.01 floor, and no floor for 0.00
+                arguments(Money.of("0.01"), Percent.of(60), Money.of("0.01")),
+                arguments(Money.of("0.00"), Percent.of(50), Money.of("0.00"))
         );
     }
 
