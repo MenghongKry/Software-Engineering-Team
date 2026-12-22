@@ -1,0 +1,29 @@
+@startuml context
+' Task 1: who is outside, where the boundary runs. No use cases yet.
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' ---- primary actors (left) ----
+actor Member
+actor Librarian
+actor Visitor
+actor "Time" as Time <<time>>
+
+rectangle "Campus Library System" as CLS {
+  label "inside = our code\n\nloans, reservations, fines,\ncatalogue, notification logic\n\n(use cases follow in Task 2)" as inside
+}
+
+' ---- supporting actors (right) ----
+actor "University IdP" as IdP <<system>>
+actor "CampusPay" as Pay <<system>>
+actor "Mail relay" as Mail <<system>>
+
+Member -- inside
+Librarian -- inside
+Visitor -- inside
+Time -- inside
+inside -- IdP
+inside -- Pay
+inside -- Mail
+@enduml
