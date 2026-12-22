@@ -1,0 +1,73 @@
+@startuml library-v2
+' Task 3: library-v1 refined with include, extend and actor generalization.
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' ---- primary actors (left) ----
+actor Visitor
+actor Member
+actor Student
+actor Staff
+actor Librarian
+actor "Time" as Time <<time>>
+
+' ---- actor generalization: child --|> parent ----
+Student --|> Member
+Staff   --|> Member
+
+rectangle "Campus Library System" {
+  usecase "UC-05\nSearch catalogue"        as UC05
+  usecase "UC-06\nView my account"         as UC06
+  usecase "UC-01\nBorrow book"             as UC01
+  usecase "UC-03\nReserve book"            as UC03
+  usecase "UC-02\nReturn book"             as UC02
+  usecase "UC-04\nPay fine"                as UC04
+  usecase "UC-12\nRequest purchase"        as UC12
+  usecase "UC-07\nManage catalogue"        as UC07
+  usecase "UC-08\nExtend loan"             as UC08
+  usecase "UC-09\nWaive fine"              as UC09
+  usecase "UC-10\nSend due-date reminders" as UC10
+  usecase "UC-11\nAuthenticate"            as UC11
+  note bottom of UC02
+    extension points
+    fine outstanding
+  end note
+}
+
+' ---- supporting actors (right) ----
+actor "University IdP" as IdP <<system>>
+actor "CampusPay" as Pay <<system>>
+actor "Mail relay" as Mail <<system>>
+
+' ---- associations: primary actors ----
+Visitor -- UC05
+Member -- UC05
+Member -- UC06
+Member -- UC01
+Member -- UC03
+Member -- UC02
+Member -- UC04
+Staff -- UC12
+Librarian -- UC07
+Librarian -- UC08
+Librarian -- UC09
+Time -- UC10
+
+' ---- include: base ..> included (R10) ----
+UC01 ..> UC11 : <<include>>
+UC02 ..> UC11 : <<include>>
+UC03 ..> UC11 : <<include>>
+UC04 ..> UC11 : <<include>>
+UC06 ..> UC11 : <<include>>
+UC12 ..> UC11 : <<include>>
+
+' ---- extend: extension ..> base, with condition (R4) ----
+UC04 .r.> UC02 : <<extend>>\n[fine outstanding]
+
+' ---- associations: supporting actors ----
+UC11 -- IdP
+UC04 ---- Pay
+UC03 ---- Mail
+UC10 ---- Mail
+@enduml

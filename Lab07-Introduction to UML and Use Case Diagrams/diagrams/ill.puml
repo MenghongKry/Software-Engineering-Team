@@ -1,0 +1,57 @@
+@startuml ill
+' Challenge: the inter-library loans subsystem (R11-R14).
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Member
+actor Staff
+actor Librarian
+actor "Time" as Time <<time>>
+Staff --|> Member
+
+rectangle "Campus Library System" {
+  usecase UC13 as "UC-13
+  Request inter-library loan
+  --
+  extension points
+  title not available"
+  usecase "UC-12\nRequest purchase"           as UC12
+  usecase "UC-14\nReceive partner item"       as UC14
+  usecase "UC-16\nLend copy to partner"       as UC16
+  usecase UC15 as "UC-15
+  Return partner item
+  --
+  extension points
+  partner item overdue"
+  usecase "UC-10\nSend due-date reminders"    as UC10
+  usecase "UC-11\nAuthenticate"               as UC11
+}
+
+actor "University IdP" as IdP <<system>>
+actor "Partner library\n(via ILL Hub)" as Partner <<system>>
+actor "Mail relay" as Mail <<system>>
+note right of Partner
+  primary in UC-16
+  supporting in UC-13, UC-14, UC-15
+end note
+
+Member -- UC13
+Staff -- UC12
+Librarian -- UC14
+Librarian -- UC15
+Time -- UC10
+
+UC13 ..> UC11 : <<include>>
+UC12 ..> UC11 : <<include>>
+UC12 .l.> UC13 : <<extend>>\n[title not available\nin the consortium]
+UC10 .r.> UC15 : <<extend>>\n[partner item overdue]
+
+UC11 -- IdP
+UC13 ---- Partner
+UC14 ---- Partner
+UC15 ---- Partner
+UC16 ---- Partner
+UC14 ---- Mail
+UC10 ---- Mail
+@enduml

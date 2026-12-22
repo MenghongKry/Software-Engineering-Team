@@ -1,0 +1,50 @@
+@startuml packages
+' Challenge: all 16 use cases in five packages. A ..> B means a use case in A
+' includes or extends a use case in B. The graph has no cycle.
+top to bottom direction
+skinparam shadowing false
+
+rectangle "Campus Library System" {
+  package "Notifications" as PN {
+    usecase "UC-10 Send due-date reminders" as UC10
+  }
+  package "Catalogue" as PC {
+    usecase "UC-05 Search catalogue" as UC05
+    usecase "UC-07 Manage catalogue" as UC07
+    usecase "UC-12 Request purchase" as UC12
+  }
+  package "Payments" as PP {
+    usecase "UC-04 Pay fine"   as UC04
+    usecase "UC-09 Waive fine" as UC09
+  }
+  package "Inter-library loans" as PI {
+    usecase "UC-13 Request inter-library loan" as UC13
+    usecase "UC-14 Receive partner item"       as UC14
+    usecase "UC-15 Return partner item"        as UC15
+    usecase "UC-16 Lend copy to partner"       as UC16
+  }
+  package "Circulation" as PL {
+    usecase "UC-01 Borrow book"     as UC01
+    usecase "UC-02 Return book"     as UC02
+    usecase "UC-03 Reserve book"    as UC03
+    usecase "UC-06 View my account" as UC06
+    usecase "UC-08 Extend loan"     as UC08
+    usecase "UC-11 Authenticate"    as UC11
+  }
+}
+
+PN ..> PI : <<use>>
+PC ...> PI : <<use>>
+PC ....> PL : <<use>>
+PP ..> PL : <<use>>
+PI ..> PL : <<use>>
+
+legend bottom
+  Why each <<use>> dependency exists
+  Notifications -> Inter-library loans : UC-10 extends UC-15
+  Catalogue -> Inter-library loans : UC-12 extends UC-13
+  Catalogue -> Circulation : UC-12 includes UC-11
+  Payments -> Circulation : UC-04 includes UC-11 and extends UC-02
+  Inter-library loans -> Circulation : UC-13 includes UC-11
+end legend
+@enduml
